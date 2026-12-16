@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monster novel study</title>
+<meta name="claude:search" content="An animated, interactive student website about the novel Monster by Walter Dean Myers, styled like an old black-and-white film with a countdown leader, film grain, a moving film strip and a camera viewfinder picture of a teen in a courtroom. Visitors cross out the word monster, switch social issue tabs, step through Steve Harmon's changes, watch quotes type out with MLA citations, and slam a gavel to vote as the jury. A book report or novel study project page.">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#141414,#ececec);--soft:light-dark(#5a5a5a,#a8a8a8);--panel:light-dark(#f1f0ed,#1c1c1c);--line:light-dark(#d9d7d2,#2e2e2e);--red:light-dark(#c8102e,#ff4d5e);--film:#151515;--ease:cubic-bezier(.2,.8,.2,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Oswald,Impact,sans-serif;font-weight:600;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(56px,9vw,96px);letter-spacing:.03em;font-weight:700}
+h2{font-size:clamp(32px,4.5vw,48px)}
+h3{font-size:22px;font-weight:500}
+p{margin:0 0 .8em;max-width:62ch}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:8px}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.band{position:relative;padding-block:clamp(48px,7vw,96px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{position:relative;max-width:1100px;margin:0 auto}
+.dark{background:var(--film);color:#f2f2f2}
+.panel{background:var(--panel)}
+.tag{display:block;font-size:14px;font-weight:600;color:var(--red);margin-bottom:6px}
+.dark .tag{color:#ff4d5e}
+.lead{font-size:19px;color:var(--soft)}
+.dark .lead{color:#c4c4c4}
+
+/* countdown leader */
+#leader{position:fixed;inset:0;z-index:50;background:#151515;display:grid;place-items:center;transition:opacity .6s ease,visibility .6s}
+#leader.out{opacity:0;visibility:hidden}
+.ring{position:relative;width:min(240px,60vw);aspect-ratio:1;border-radius:50%;border:4px solid #f2f2f2;display:grid;place-items:center;overflow:hidden;background:#2a2a2a}
+.ring::before{content:"";position:absolute;inset:0;background:conic-gradient(#4a4a4a 0 var(--a,0deg),transparent 0)}
+.ring::after{content:"";position:absolute;left:50%;top:0;width:3px;height:50%;background:#ff4d5e;transform-origin:bottom;transform:rotate(var(--a,0deg))}
+.cross{position:absolute;inset:0;pointer-events:none}
+.cross::before,.cross::after{content:"";position:absolute;background:#f2f2f2;opacity:.5}
+.cross::before{left:0;right:0;top:50%;height:2px}.cross::after{top:0;bottom:0;left:50%;width:2px}
+#ld{position:relative;z-index:1;font:700 clamp(90px,20vw,140px)/1 Oswald,sans-serif;color:#f2f2f2}
+#skip{position:absolute;bottom:28px;right:28px;background:transparent;color:#bdbdbd;border:2px solid #444;padding:0 18px}
+
+nav{position:sticky;top:0;z-index:10;background:var(--film);color:#f2f2f2}
+nav .wrap{max-width:none;display:flex;align-items:center;gap:16px;padding:8px max(5vw,16px)}
+nav b{font-family:Oswald,sans-serif;font-size:20px;flex:none}
+nav b i{font-style:normal;color:#ff4d5e}
+.scroll{overflow-x:auto;display:flex;gap:2px;scrollbar-width:none}
+.scroll a{flex:none;text-decoration:none;color:#bdbdbd;font-size:15px;padding:10px 10px;border-radius:6px;transition:color .3s,background .3s}
+.scroll a:hover,.scroll a.on{color:#fff;background:#2a2a2a}
+#prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:#ff4d5e;transform-origin:left;transform:scaleX(0)}
+
+.grain{position:absolute;inset:0;pointer-events:none;background-image:var(--noise);opacity:.9;z-index:2}
+.spot::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(520px circle at var(--x,70%) var(--y,30%),rgba(255,255,255,.07),transparent 65%)}
+
+.hero{overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center;z-index:3}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.ltr{display:inline-block}
+.by{font-size:20px;margin-bottom:18px}
+.frame svg{width:100%;height:auto;display:block;border-radius:4px}
+#scene,#bars,#steve{transform-box:fill-box;transform-origin:center}
+#pad{cursor:pointer}
+#pad .x{stroke-dasharray:180;stroke-dashoffset:180;transition:stroke-dashoffset .6s ease}
+#pad.done .x{stroke-dashoffset:0}
+#pad.done .x:nth-child(2){transition-delay:.25s}#pad.done .x:nth-child(3){transition-delay:.5s}
+.hint{font-size:15px;color:#bdbdbd;margin-top:10px}
+
+/* film strip marquee */
+.strip{background:#0c0c0c;color:#f2f2f2;overflow:hidden;padding:16px 0;position:relative}
+.strip::before,.strip::after{content:"";position:absolute;left:0;right:0;height:8px;background:repeating-linear-gradient(90deg,#f2f2f2 0 12px,transparent 12px 30px);opacity:.75}
+.strip::before{top:4px}.strip::after{bottom:4px}
+.run{display:flex;width:max-content;gap:48px;font:600 clamp(22px,3vw,30px)/1.6 Oswald,sans-serif;white-space:nowrap}
+.run s{text-decoration-color:#ff4d5e;text-decoration-thickness:3px}
+.run em{font-style:normal;color:#ff4d5e}
+
+.tabs{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 20px}
+.tabs button{position:relative;z-index:1;background:transparent;color:var(--ink);border:2px solid var(--line);padding:0 18px;font-weight:600;transition:color .35s}
+.tabs button[aria-selected=true]{color:var(--bg);border-color:transparent}
+.pill{position:absolute;z-index:0;background:var(--ink);border-radius:8px;transition:left .5s var(--ease),top .5s var(--ease),width .5s var(--ease),height .5s var(--ease)}
+.show{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center;border-top:3px solid var(--ink);padding-top:24px;min-height:160px}
+.show .num{font-family:Oswald,sans-serif;font-size:clamp(70px,11vw,120px);line-height:1;color:var(--red)}
+.show p{font-size:21px;margin:0}
+.show small{display:block;color:var(--soft);font-size:16px;margin-top:8px}
+
+.track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:28px 0 22px;position:relative}
+.rail,.fill{position:absolute;left:12.5%;top:21px;height:3px;background:var(--line)}
+.rail{right:12.5%}
+.fill{background:var(--red);width:0;transition:width .7s var(--ease)}
+.track button{position:relative;background:none;border:0;color:var(--soft);display:grid;justify-items:center;gap:8px;padding:0;font-weight:600;font-size:15px}
+.track button span{position:relative;width:44px;height:44px;border-radius:50%;border:3px solid var(--line);background:var(--panel);display:grid;place-items:center;font-family:Oswald,sans-serif;font-size:18px;color:var(--ink);transition:background .4s,border-color .4s,color .4s,transform .4s var(--ease)}
+.track button[aria-selected=true]{color:var(--ink)}
+.track button[aria-selected=true] span{background:var(--red);border-color:var(--red);color:#fff;transform:scale(1.12)}
+.track button[aria-selected=true] span::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--red)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:28px;align-items:center;background:var(--bg);border-radius:12px;padding:24px}
+@media(max-width:700px){.stage{grid-template-columns:minmax(0,1fr)}}
+.stage p{font-size:20px;margin:0}
+.meter small{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--soft)}
+.bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--red);transition:width .8s var(--ease)}
+
+#evidence{overflow:hidden}
+.reel{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:28px;padding-bottom:8px;scrollbar-width:none;position:relative;z-index:3}
+.slide{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:center}
+@media(max-width:760px){.slide{grid-template-columns:minmax(0,1fr)}}
+blockquote{margin:0;font-family:"Courier Prime",Courier,monospace;font-size:clamp(18px,2.2vw,22px);line-height:1.5;background:#222;padding:26px;border-radius:6px}
+.qt{display:grid}.qt>span{grid-area:1/1}.ghost{visibility:hidden}
+.tt.typing::after{content:"";display:inline-block;width:.55em;height:1.05em;background:#ff4d5e;vertical-align:-.15em;margin-left:2px}
+blockquote small{display:block;font-family:"Source Sans 3",sans-serif;font-size:15px;color:#bdbdbd;margin-top:12px}
+.who{font-size:15px;color:#9e9e9e;margin-bottom:4px}
+.slide p{color:#d6d6d6;font-size:18px}
+.ctrl{position:relative;z-index:3;display:flex;align-items:center;gap:12px;margin-top:18px}
+.ctrl .count{font-size:15px;color:#bdbdbd;margin-right:auto}
+.dots{display:flex;gap:6px;margin-right:auto}
+.dots i{width:28px;height:4px;border-radius:2px;background:#3a3a3a;transition:background .4s,width .4s var(--ease)}
+.dots i.on{background:#ff4d5e;width:44px}
+.ctrl button{width:48px;padding:0;background:#2a2a2a;color:#fff;border:0;font-size:20px;transition:background .3s,transform .3s var(--ease)}
+.ctrl button:hover{background:#ff4d5e;transform:translateY(-2px)}
+
+.jury{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:760px){.jury{grid-template-columns:minmax(0,1fr)}}
+.vote{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.vote button{background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:0 18px;font-weight:600;transition:border-color .3s,color .3s,transform .3s var(--ease)}
+.vote button:hover{transform:translateY(-3px)}
+.vote button[aria-pressed=true]{border-color:var(--red);color:var(--red)}
+#verdict{font-size:20px;min-height:3.2em;max-width:52ch}
+#gavel{width:100%;max-width:340px;height:auto;justify-self:center}
+#ham{transform-box:view-box;transform-origin:178px 57px;transform:rotate(8deg)}
+#boom{transform-box:fill-box;transform-origin:center;opacity:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-top:32px}
+.card{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg);transition:transform .4s var(--ease),border-color .4s}
+.card:hover{transform:translateY(-6px);border-color:var(--red)}
+.card p{margin:0;font-size:16px}
+
+.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:24px;perspective:900px}
+.sw{border:0;text-align:left;padding:18px;border-radius:10px;font-family:Oswald,sans-serif;font-size:20px;min-height:96px;transition:transform .25s ease-out,box-shadow .4s;transform-style:preserve-3d}
+.sw[aria-pressed=true]{outline:3px solid var(--red);outline-offset:3px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+#why{font-size:20px;margin-top:22px;min-height:3em}
+
+footer{overflow:hidden;text-align:center}
+.end{font:700 clamp(56px,12vw,140px)/1 Oswald,sans-serif;letter-spacing:.06em;margin:0 0 28px}
+footer p{max-width:none;color:#bdbdbd;font-size:15px}
+.cite{color:#f2f2f2!important}
+
+@keyframes grain{0%{background-position:0 0}25%{background-position:-37px 21px}50%{background-position:19px -43px}75%{background-position:-11px 33px}100%{background-position:0 0}}
+@keyframes push{from{transform:scale(1)}to{transform:scale(1.07)}}
+@keyframes sweep{from{transform:translateX(-30px)}to{transform:translateX(40px)}}
+@keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:.15}}
+@keyframes marquee{to{transform:translateX(-50%)}}
+@keyframes stamp{0%{opacity:0;transform:scale(2.4) rotate(-8deg)}60%{opacity:1;transform:scale(.92)}100%{opacity:1;transform:none}}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes pop{0%{transform:scale(.4) rotate(-12deg);opacity:0}70%{transform:scale(1.1)}100%{transform:none;opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes slam{0%{transform:rotate(8deg)}35%{transform:rotate(30deg)}58%{transform:rotate(-28deg)}70%{transform:rotate(-22deg)}100%{transform:rotate(8deg)}}
+@keyframes boom{0%,55%{opacity:0;transform:scale(.3)}62%{opacity:1}100%{opacity:0;transform:scale(1.8)}}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+@keyframes flicker{0%,100%{opacity:1}42%{opacity:.85}44%{opacity:.4}46%{opacity:.95}78%{opacity:.8}}
+
+@media(prefers-reduced-motion:no-preference){
+  .grain{animation:grain .45s steps(1) infinite}
+  #scene{animation:push 14s ease-in-out infinite alternate}
+  #bars{animation:sweep 9s ease-in-out infinite alternate}
+  #steve{animation:breathe 4s ease-in-out infinite}
+  #rec{animation:blink 1.2s infinite}
+  .run{animation:marquee 38s linear infinite}
+  .strip:hover .run{animation-play-state:paused}
+  .js .ltr{opacity:0}
+  .go .ltr{animation:stamp .55s cubic-bezier(.2,1.5,.4,1) forwards;animation-delay:calc(var(--i) * .09s)}
+  .js .hero .rv{opacity:0}
+  .go .hero .rv{animation:rise .8s var(--ease) forwards;animation-delay:calc(.7s + var(--d,0s))}
+  .js section .rv{opacity:0;transform:translateY(32px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--d,0s)}
+  .js section.in .rv{opacity:1;transform:none}
+  .js .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em}
+  .js .w>span{display:inline-block;transform:translateY(110%);transition:transform .8s var(--ease) calc(var(--i) * .07s)}
+  .js .in .w>span{transform:none}
+  .show.anim>*{animation:pop .6s var(--ease) both}
+  .show.anim>div:last-child{animation:wipe .7s var(--ease) both}
+  .stage.anim>div:first-child{animation:rise .5s var(--ease) both}
+  #why.anim{animation:rise .5s var(--ease) both}
+  #ham.hit{animation:slam .7s var(--ease)}
+  #boom.hit{animation:boom .7s ease-out}
+  #verdict.hit{animation:shake .45s .4s}
+  .end{animation:flicker 4s infinite}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#pad .x,.bar i,.fill,.pill{transition:none}}
+</style>
+</head>
+<body>
+
+<div id="leader" aria-hidden="true">
+  <div class="ring"><div class="cross"></div><span id="ld">3</span></div>
+  <button id="skip" tabindex="-1">Skip</button>
+</div>
+
+<nav aria-label="Sections">
+  <div class="wrap">
+    <b>MONS<i>T</i>ER</b>
+    <div class="scroll" id="links">
+      <a href="#overview">Overview</a>
+      <a href="#issue">Issue</a>
+      <a href="#character">Character</a>
+      <a href="#evidence">Quotes</a>
+      <a href="#reflection">Reflection</a>
+      <a href="#choices">Design</a>
+    </div>
+  </div>
+  <div id="prog"></div>
+</nav>
+
+<header id="overview" class="band dark hero spot">
+  <div class="grain"></div>
+  <div class="wrap">
+    <div>
+      <span class="tag rv">Novel overview</span>
+      <h1 id="title" aria-label="Monster">MONSTER</h1>
+      <p class="by rv" style="--d:.1s">By Walter Dean Myers · 1999</p>
+      <p class="lead rv" style="--d:.2s">Steve Harmon, 16, loves making movies. Now he's on trial for a robbery that ended in a murder. To survive, he writes his story as a movie script.</p>
+      <p class="lead rv" style="--d:.3s">The question: <b style="color:#fff">Who is Steve, really?</b></p>
+    </div>
+    <div class="frame rv" style="--d:.15s">
+      <svg viewBox="0 0 600 440" role="img" aria-labelledby="svgt">
+        <title id="svgt">A black-and-white camera view of Steve at a courtroom table, with the word Monster written on his notepad.</title>
+        <defs>
+          <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a5a5a"/><stop offset="1" stop-color="#2a2a2a"/></linearGradient>
+          <linearGradient id="tbl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b6b6b"/><stop offset="1" stop-color="#3a3a3a"/></linearGradient>
+          <clipPath id="fr"><rect width="600" height="440"/></clipPath>
+        </defs>
+        <g clip-path="url(#fr)">
+          <g id="scene">
+            <rect x="-40" y="-40" width="680" height="520" fill="url(#wall)"/>
+            <g id="bars">
+              <path d="M60 -40h250L490 480H220Z" fill="#8a8a8a" opacity=".35"/>
+              <g fill="#262626" opacity=".55"><path d="M100 -40h14l175 520h-14z"/><path d="M150 -40h14l175 520h-14z"/><path d="M200 -40h14l175 520h-14z"/><path d="M250 -40h14l175 520h-14z"/></g>
+            </g>
+            <rect x="360" y="90" width="260" height="90" fill="#3d3d3d"/><rect x="360" y="90" width="260" height="8" fill="#6a6a6a"/>
+            <rect x="470" y="40" width="70" height="50" fill="#353535"/><circle cx="505" cy="62" r="14" fill="#4c4c4c"/>
+            <g id="steve">
+              <path d="M180 330c0-70 30-110 90-112h20c60 2 90 42 90 112z" fill="#1b1b1b"/>
+              <path d="M270 218h20c20 1 38 6 52 16l-62 30z" fill="#2c2c2c"/>
+              <rect x="266" y="190" width="28" height="34" rx="8" fill="#1e1e1e"/>
+              <ellipse cx="280" cy="168" rx="38" ry="44" fill="#232323"/>
+              <path d="M244 160c2-30 20-46 40-46 22 0 36 18 34 44-10-14-26-22-40-22-14 0-26 8-34 24z" fill="#111"/>
+              <path d="M248 172c4 22 16 38 30 40-18-6-28-22-30-40z" fill="#3d3d3d"/>
+            </g>
+            <rect x="-40" y="320" width="680" height="160" fill="url(#tbl)"/><rect x="-40" y="320" width="680" height="6" fill="#8c8c8c"/>
+            <g id="pad" transform="rotate(-6 300 372)" tabindex="0" role="button" aria-label="Cross out the word monster">
+              <rect x="200" y="338" width="200" height="96" fill="#e9e9e4"/>
+              <rect x="200" y="338" width="200" height="10" fill="#bdbdb6"/>
+              <g font-family="Courier Prime, Courier, monospace" font-size="17" font-weight="700" fill="#1a1a1a">
+                <text x="216" y="370">MONSTER</text><text x="300" y="370">MONSTER</text>
+                <text x="216" y="394">MONSTER</text><text x="300" y="394">MONSTER</text>
+                <text x="216" y="418">MONSTER</text>
+              </g>
+              <g stroke="#ff3b4e" stroke-width="4" stroke-linecap="round" fill="none">
+                <path class="x" d="M212 365h170"/><path class="x" d="M212 389h172"/><path class="x" d="M212 413h76"/>
+              </g>
+            </g>
+          </g>
+        </g>
+        <g stroke="#f2f2f2" stroke-width="4" fill="none"><path d="M20 60V20h40"/><path d="M540 20h40v40"/><path d="M580 380v40h-40"/><path d="M60 420H20v-40"/></g>
+        <g id="rec"><circle cx="46" cy="44" r="7" fill="#ff3b4e"/><text x="60" y="50" font-family="Source Sans 3, sans-serif" font-size="17" font-weight="600" fill="#f2f2f2">REC</text></g>
+        <text id="tc" x="554" y="50" text-anchor="end" font-family="Courier Prime, monospace" font-size="16" fill="#f2f2f2">Day 1 · 00:00:00</text>
+      </svg>
+      <p class="hint" id="hint">Tap Steve's notepad to cross out the label, like his lawyer does in the book (Myers 24).</p>
+    </div>
+  </div>
+</header>
+
+<div class="strip" aria-hidden="true"><div class="run" id="run"></div></div>
+
+<section id="issue" class="band">
+  <div class="wrap">
+    <span class="tag rv">The social issue</span>
+    <h2>Unfair labels in the justice system</h2>
+    <p class="lead rv" style="--d:.15s">Can a teen get a fair trial when people see a "monster" first? Pick an issue.</p>
+    <div class="tabs rv" style="--d:.25s" role="tablist" id="tabs"><div class="pill" id="pill"></div></div>
+    <div class="show rv" style="--d:.35s" role="tabpanel" id="issuePanel"></div>
+  </div>
+</section>
+
+<section id="character" class="band panel">
+  <div class="wrap">
+    <span class="tag rv">Character analysis · has spoilers</span>
+    <h2>Steve Harmon</h2>
+    <p class="lead rv" style="--d:.15s">Scared. Creative. Unsure. Tap each stop to see how he changes.</p>
+    <div class="track rv" style="--d:.25s" role="tablist" id="track"><div class="rail"></div><div class="fill" id="fill"></div></div>
+    <div class="stage rv" style="--d:.35s" id="stage">
+      <div><h3 id="stTitle"></h3><p id="stText"></p></div>
+      <div class="meter">
+        <small><span>Sees himself as Steve</span><span>as a "monster"</span></small>
+        <div class="bar"><i id="bar"></i></div>
+        <small><span>Challenge:</span><span id="stChal"></span></small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="evidence" class="band dark spot">
+  <div class="grain"></div>
+  <div class="wrap">
+    <span class="tag rv">Text evidence</span>
+    <h2>The story in Steve's script</h2>
+    <div class="reel rv" style="--d:.2s" id="reel" tabindex="0" aria-label="Quotes"></div>
+    <div class="ctrl rv" style="--d:.3s">
+      <div class="dots" id="dots"></div>
+      <button id="prev" aria-label="Previous quote">←</button>
+      <button id="next" aria-label="Next quote">→</button>
+    </div>
+  </div>
+</section>
+
+<section id="reflection" class="band">
+  <div class="wrap">
+    <div class="jury">
+      <div>
+        <span class="tag rv">Personal reflection</span>
+        <h2>You be the jury</h2>
+        <p class="lead rv" style="--d:.15s">Is Steve a monster? Cast your vote.</p>
+        <div class="vote rv" style="--d:.25s" id="vote"></div>
+        <p id="verdict" aria-live="polite"></p>
+      </div>
+      <svg id="gavel" class="rv" style="--d:.3s" viewBox="0 0 200 180" aria-hidden="true">
+        <ellipse cx="66" cy="166" rx="62" ry="8" fill="var(--line)"/>
+        <rect x="20" y="132" width="92" height="26" rx="5" fill="var(--ink)"/>
+        <rect x="20" y="132" width="92" height="6" rx="3" fill="var(--soft)"/>
+        <circle id="boom" cx="66" cy="132" r="40" fill="none" stroke="var(--red)" stroke-width="4"/>
+        <g id="ham">
+          <rect x="88" y="52" width="92" height="10" rx="5" fill="var(--soft)"/>
+          <rect x="30" y="38" width="60" height="38" rx="7" fill="var(--ink)"/>
+          <rect x="30" y="38" width="60" height="8" rx="4" fill="var(--soft)"/>
+          <rect x="40" y="38" width="6" height="38" fill="var(--red)"/><rect x="74" y="38" width="6" height="38" fill="var(--red)"/>
+        </g>
+      </svg>
+    </div>
+    <div class="cards">
+      <div class="card rv" style="--d:0s"><h3>What surprised me</h3><p>The book never says for sure what Steve did. Even after he wins, his lawyer turns away.</p></div>
+      <div class="card rv" style="--d:.12s"><h3>What I learned</h3><p>"Not guilty" isn't the same as being seen as a good person.</p></div>
+      <div class="card rv" style="--d:.24s"><h3>Why read it</h3><p>It makes you think about fairness and your friends, and it reads like a movie.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="choices" class="band panel">
+  <div class="wrap">
+    <span class="tag rv">Creative choices</span>
+    <h2>Why it looks this way</h2>
+    <p class="lead rv" style="--d:.15s">Tap a design choice.</p>
+    <div class="swatches rv" style="--d:.25s" id="sw"></div>
+    <p id="why" aria-live="polite"></p>
+  </div>
+</section>
+
+<footer class="band dark spot">
+  <div class="grain"></div>
+  <div class="wrap">
+    <p class="end" aria-hidden="true">FADE OUT.</p>
+    <h3>Work cited</h3>
+    <p class="cite">Myers, Walter Dean. <i>Monster</i>. HarperCollins, 1999.</p>
+    <p>Page numbers follow the HarperCollins paperback edition.</p>
+  </div>
+</footer>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const kids = el => [...el.querySelectorAll(':scope > button')];
+  const replay = (el, cls = 'anim') => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+
+  // film grain texture, drawn once
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 140;
+  const cx = cv.getContext('2d');
+  const im = cx.createImageData(140, 140);
+  for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 20; }
+  cx.putImageData(im, 0, 0);
+  document.documentElement.style.setProperty('--noise', `url(${cv.toDataURL()})`);
+
+  // title letters
+  $('title').innerHTML = [...'MONSTER'].map((c, i) => `<span class="ltr" aria-hidden="true" style="--i:${i}">${c}</span>`).join('');
+
+  // countdown leader
+  const leader = $('leader');
+  const start = () => { leader.classList.add('out'); document.body.classList.add('go'); };
+  if (RM) { leader.remove(); document.body.classList.add('go'); }
+  else {
+    let n = 3, a = 0;
+    const ring = leader.querySelector('.ring');
+    const spin = setInterval(() => { a = (a + 12) % 360; ring.style.setProperty('--a', a + 'deg'); }, 20);
+    const tick = setInterval(() => {
+      n--;
+      if (n > 0) $('ld').textContent = n;
+      else { clearInterval(tick); clearInterval(spin); start(); }
+    }, 650);
+    const skip = () => { clearInterval(tick); clearInterval(spin); start(); };
+    $('skip').addEventListener('click', skip);
+    leader.addEventListener('click', skip);
+  }
+
+  // timecode
+  let secs = 0;
+  setInterval(() => { secs++; const m = String(Math.floor(secs / 60)).padStart(2, '0'), s = String(secs % 60).padStart(2, '0'); $('tc').textContent = `Day 1 · 00:${m}:${s}`; }, 1000);
+
+  // notepad cross-out
+  const pad = $('pad');
+  const cross = () => { pad.classList.toggle('done'); $('hint').textContent = pad.classList.contains('done') ? 'Steve is a person, not a label. Tap again to undo.' : "Tap Steve's notepad to cross out the label, like his lawyer does in the book (Myers 24)."; };
+  pad.addEventListener('click', cross);
+  pad.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cross(); } });
+
+  // film strip
+  const words = ['<s>MONSTER</s>', 'Who is Steve Harmon?', '<em>Not guilty?</em>', '<s>MONSTER</s>', 'Young. Black. On trial.', '<em>Cut to:</em> the verdict'];
+  $('run').innerHTML = [...words, ...words].map(w => `<span>${w}</span>`).join('');
+
+  // spotlight that follows the pointer in dark bands
+  document.querySelectorAll('.spot').forEach(el => el.addEventListener('pointermove', e => {
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--x', (e.clientX - r.left) + 'px');
+    el.style.setProperty('--y', (e.clientY - r.top) + 'px');
+  }));
+
+  // split section headings into words
+  document.querySelectorAll('section h2').forEach(h => {
+    h.innerHTML = h.textContent.split(' ').map((w, i) => `<span class="w"><span style="--i:${i}">${w}</span></span>`).join(' ');
+  });
+
+  // reveal on scroll + nav highlight
+  const revealer = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); if (e.target.id === 'evidence') typeQ(0); } }), { threshold: 0.12 });
+  document.querySelectorAll('section').forEach(s => revealer.observe(s));
+  const links = [...$('links').children];
+  const spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
+  document.querySelectorAll('header, section').forEach(s => spy.observe(s));
+
+  // scroll progress
+  let ticking = false;
+  addEventListener('scroll', () => {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => { const h = document.documentElement; $('prog').style.transform = `scaleX(${h.scrollTop / (h.scrollHeight - h.clientHeight || 1)})`; ticking = false; });
+  }, { passive: true });
+
+  // social issue tabs
+  const issues = [
+    { name: 'Racism in court', big: '½', text: 'Half the jury may have judged Steve the moment they saw him.', who: "Steve's lawyer warns him about this (Myers 78–79)." },
+    { name: 'Labels', big: '1', text: 'One word, "monster," changes how Steve sees himself.', who: 'The prosecutor uses it on day one (Myers 21).' },
+    { name: 'Peer pressure', big: '16', text: 'At 16, Steve wanted to look tough like the older guys.', who: 'That choice pulled him into the trial and hurt his family.' }
+  ];
+  const tabs = $('tabs'), pill = $('pill');
+  tabs.insertAdjacentHTML('beforeend', issues.map((d, i) => `<button role="tab" id="tab${i}" aria-selected="${i === 0}">${d.name}</button>`).join(''));
+  let ti = 0;
+  const placePill = () => { const b = kids(tabs)[ti]; Object.assign(pill.style, { left: b.offsetLeft + 'px', top: b.offsetTop + 'px', width: b.offsetWidth + 'px', height: b.offsetHeight + 'px' }); };
+  const showIssue = i => {
+    ti = i; const d = issues[i];
+    kids(tabs).forEach((b, j) => b.setAttribute('aria-selected', j === i));
+    placePill();
+    const p = $('issuePanel');
+    p.innerHTML = `<div class="num">${d.big}</div><div><p>${d.text}</p><small>${d.who}</small></div>`;
+    replay(p);
+  };
+  tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) showIssue(kids(tabs).indexOf(b)); });
+  const tabsRO = new ResizeObserver(placePill); tabsRO.observe(tabs);
+  showIssue(0);
+
+  // character timeline
+  const stages = [
+    { name: 'Before', title: 'Before the trial', text: 'A film student who wants to fit in with older guys.', chal: 'Peer pressure', m: 10 },
+    { name: 'Jail', title: 'In jail', text: 'Terrified, he writes his life as a movie to cope.', chal: 'Fear', m: 40 },
+    { name: 'Trial', title: 'During the trial', text: 'After hearing "monster," he wonders who the real Steve is.', chal: 'Self-doubt', m: 80 },
+    { name: 'Ending', title: 'The verdict', text: 'Not guilty, but his lawyer turns away. He keeps filming himself to find out who he is.', chal: 'Being seen', m: 60 }
+  ];
+  const track = $('track');
+  track.insertAdjacentHTML('beforeend', stages.map((s, i) => `<button role="tab" id="stop${i}" aria-selected="${i === 0}"><span>${i + 1}</span>${s.name}</button>`).join(''));
+  const showStage = i => {
+    const s = stages[i];
+    kids(track).forEach((b, j) => b.setAttribute('aria-selected', j === i));
+    $('fill').style.width = (i / 3 * 75) + '%';
+    $('stTitle').textContent = s.title;
+    $('stText').textContent = s.text;
+    $('stChal').textContent = s.chal;
+    $('bar').style.width = s.m + '%';
+    replay($('stage'));
+  };
+  track.addEventListener('click', e => { const b = e.target.closest('button'); if (b) showStage(kids(track).indexOf(b)); });
+  showStage(0);
+
+  // quote reel with typewriter
+  const quotes = [
+    { q: 'The best time to cry is at night, when the lights are out and someone is being beaten up and screaming for help.', c: 'Myers 1', who: 'Steve, first line', why: 'Jail is so scary that Steve has to hide even his tears.' },
+    { q: 'But there are also monsters in our communities—people who are willing to steal and to kill, people who disregard the rights of others.', c: 'Myers 21', who: 'Ms. Petrocelli, prosecutor', why: 'The title comes from here, and Steve can’t stop thinking about this word.' },
+    { q: 'He is writing the word Monster over and over again. A white hand (O’BRIEN’s) takes the pencil from his hand and crosses out all the Monsters.', c: 'Myers 24', who: 'Steve’s screenplay', why: 'Steve starts believing the label, and his lawyer tries to stop him.' },
+    { q: 'You’re young, you’re Black, and you’re on trial. What else do they need to know?', c: 'Myers 79', who: 'Ms. O’Brien, Steve’s lawyer', why: 'Racism might decide the case more than the facts do.' }
+  ];
+  const reel = $('reel');
+  reel.innerHTML = quotes.map(d => `<div class="slide"><blockquote><span class="qt"><span class="ghost" aria-hidden="true">"${d.q}"</span><span class="tt">"${d.q}"</span></span><small>(${d.c})</small></blockquote><div><p class="who">${d.who}</p><h3>Why it matters</h3><p>${d.why}</p></div></div>`).join('');
+  $('dots').innerHTML = quotes.map((_, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('');
+  let qi = 0, typed = -1, timer = 0, settle = 0;
+  function typeQ(i) {
+    if (RM || typed === i) return;
+    typed = i;
+    clearInterval(timer);
+    const el = reel.children[i].querySelector('.tt'), s = `"${quotes[i].q}"`;
+    let n = 0; el.textContent = ''; el.classList.add('typing');
+    timer = setInterval(() => { n += 2; el.textContent = s.slice(0, n); if (n >= s.length) { clearInterval(timer); el.classList.remove('typing'); } }, 26);
+  }
+  const mark = () => [...$('dots').children].forEach((d, j) => d.classList.toggle('on', j === qi));
+  const go = i => { qi = Math.max(0, Math.min(quotes.length - 1, i)); reel.scrollTo({ left: reel.children[qi].offsetLeft - reel.children[0].offsetLeft, behavior: RM ? 'auto' : 'smooth' }); };
+  reel.addEventListener('scroll', () => {
+    qi = Math.round(reel.scrollLeft / reel.clientWidth); mark();
+    clearTimeout(settle); settle = setTimeout(() => typeQ(qi), 140);
+  }, { passive: true });
+  $('prev').addEventListener('click', () => go(qi - 1));
+  $('next').addEventListener('click', () => go(qi + 1));
+  reel.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') go(qi - 1); if (e.key === 'ArrowRight') go(qi + 1); });
+
+  // jury vote + gavel
+  const votes = [
+    { name: 'Guilty', r: 'The prosecutor would agree. But are you judging the facts, or the label "monster"?' },
+    { name: 'Not guilty', r: 'The jury agreed! But his lawyer still turned away, so the label stuck anyway.' },
+    { name: 'Not sure', r: 'That’s the point. Myers never tells us, so we have to ask who Steve really is.' }
+  ];
+  const vote = $('vote');
+  vote.innerHTML = votes.map((v, i) => `<button id="vote${i}" aria-pressed="false">${v.name}</button>`).join('');
+  vote.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const i = kids(vote).indexOf(b);
+    kids(vote).forEach((x, j) => x.setAttribute('aria-pressed', j === i));
+    replay($('ham'), 'hit'); replay($('boom'), 'hit');
+    const v = $('verdict');
+    setTimeout(() => { v.textContent = votes[i].r; replay(v, 'hit'); }, RM ? 0 : 380);
+  });
+
+  // design swatches with tilt
+  const sws = [
+    { name: 'Black and white', st: 'background:#151515;color:#f2f2f2', why: 'The book ends with Steve’s image turning black and white and grainy, like a monster.' },
+    { name: 'One red color', st: 'background:#c8102e;color:#fff', why: 'Red only marks the label Steve fights against, and crossing it out.' },
+    { name: 'Typewriter quotes', st: "background:#222;color:#fff;font-family:'Courier Prime',monospace", why: 'Steve tells his story as a screenplay, so the quotes type out like a script.' },
+    { name: 'Film motion', st: 'background:#e9e9e4;color:#141414', why: 'The countdown, grain and moving film strip make the site feel like Steve’s movie playing.' }
+  ];
+  const sw = $('sw');
+  sw.innerHTML = sws.map((s, i) => `<button class="sw" id="sw${i}" style="${s.st}" aria-pressed="${i === 0}">${s.name}</button>`).join('');
+  const showSw = i => { kids(sw).forEach((b, j) => b.setAttribute('aria-pressed', j === i)); $('why').textContent = sws[i].why; replay($('why')); };
+  sw.addEventListener('click', e => { const b = e.target.closest('button'); if (b) showSw(kids(sw).indexOf(b)); });
+  if (!RM && matchMedia('(pointer: fine)').matches) kids(sw).forEach(b => {
+    b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; b.style.transform = `rotateY(${x * 16}deg) rotateX(${-y * 16}deg) translateZ(10px)`; });
+    b.addEventListener('pointerleave', () => { b.style.transform = ''; });
+  });
+  $('why').textContent = sws[0].why;
+}
+</script>
+</body>
+</html>
